@@ -636,24 +636,6 @@
   }
  },
  {
-  "id": "cny",
-  "name": "Chinese Yuan (CNY)",
-  "code": "CNY",
-  "group": "currencies",
-  "sub": "Currencies vs INR",
-  "kind": "fx",
-  "tickers": [
-   "CNYINR=X"
-  ],
-  "close": "23:59",
-  "dec": 4,
-  "sym": "₹",
-  "cross": {
-   "ticker": "CNY=X",
-   "inv": true
-  }
- },
- {
   "id": "cad",
   "name": "Canadian Dollar (CAD)",
   "code": "CAD",
