@@ -23,8 +23,13 @@ NOW = dt.datetime.now(dt.timezone.utc)
 TODAY = NOW.strftime("%Y-%m-%d")
 
 
+BUF = []
+
+
 def log(*a):
-    print(*a, flush=True)
+    msg = " ".join(str(x) for x in a)
+    BUF.append(msg.strip())
+    print(msg, flush=True)
 
 
 # ---------------------------------------------------------------- fetchers
@@ -140,18 +145,19 @@ def fetch_frankfurter(code, start):
 
     def one(sp):
         url = f"https://api.frankfurter.dev/v1/{sp[0]}..{sp[1]}"
-        for attempt in range(2):
+        for attempt in range(4):
             try:
-                r = requests.get(url, params={"base": code, "symbols": "INR"}, timeout=20)
+                r = requests.get(url, params={"base": code, "symbols": "INR"}, timeout=20,
+                                 headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) Chrome/124 Safari/537.36", "Accept": "application/json"})
                 if r.status_code == 200:
                     return {d: float(v["INR"]) for d, v in r.json().get("rates", {}).items() if "INR" in v}
                 log(f"    frankfurter HTTP {r.status_code}: {r.text[:80]!r}")
             except Exception as e:
                 log(f"    frankfurter {sp[0]}: {type(e).__name__}: {e}")
-            time.sleep(1)
+            time.sleep(2 * (attempt + 1))
         return {}
     out = {}
-    for part in ThreadPoolExecutor(max_workers=4).map(one, spans):
+    for part in ThreadPoolExecutor(max_workers=2).map(one, spans):
         out.update(part)
     return out
 
@@ -349,6 +355,7 @@ def get_bars(ins, full):
 
 def process(ins, usdinr_get, full, check):
     iid = ins["id"]
+    BUF.clear()
     existing, bars, src, tried = get_bars(ins, full)
     if check:
         if bars:
@@ -358,7 +365,7 @@ def process(ins, usdinr_get, full, check):
         return None
     if not bars and not existing:
         log(f"  FAIL {iid}: no data (tried {', '.join(tried)})")
-        return {"id": iid, "failed": True, "tried": tried}
+        return {"id": iid, "failed": True, "tried": tried, "why": [m for m in BUF if m][-10:]}
     merged = despike({**existing, **bars})
     dates = sorted(merged)
     vals = [merged[d] for d in dates]
@@ -402,14 +409,14 @@ def main():
                 old = j.get("items", {})
         except Exception:
             pass
-    items, failed = dict(old), []
+    items, failed, why = dict(old), [], {}
     log(f"Updating {len(todo)} instruments at {NOW:%Y-%m-%d %H:%M} UTC")
     for ins in todo:
         e = process(ins, usdinr_get, a.full, a.check)
         if a.check: continue
         if e is None: continue
         if e.get("failed"):
-            failed.append(ins["id"]); continue
+            failed.append(ins["id"]); why[ins["id"]] = {"tried": e["tried"], "log": e["why"]}; continue
         items[ins["id"]] = e
         if ins["id"] == "usd":
             s = json.loads((SERIES / "usd.json").read_text())
@@ -418,7 +425,7 @@ def main():
         return
     # drop summary rows for instruments that no longer exist in the config
     items = {k: v for k, v in items.items() if any(i["id"] == k for i in ins_all)}
-    summary = {"updated": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "failed": failed, "items": items}
+    summary = {"updated": NOW.strftime("%Y-%m-%dT%H:%M:%SZ"), "failed": failed, "failed_info": why, "items": items}
     sf.write_text(json.dumps(summary, separators=(",", ":")))
     log(f"Done. {len(items)} ok, {len(failed)} failed: {failed}")
     if len(failed) > len(todo) / 2:
