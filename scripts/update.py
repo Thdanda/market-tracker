@@ -80,6 +80,56 @@ def fetch_niftyindices(name, start):
 
 # ---------------------------------------------------------------- helpers
 
+def _norm(n):
+    return re.sub(r"[^A-Z0-9]", "", str(n).upper().replace("&", "AND"))
+
+
+def fetch_nse_archive(name, start):
+    """NSE publishes one CSV per trading day with the closing value of EVERY index. Static files, no cookies needed."""
+    from concurrent.futures import ThreadPoolExecutor
+    hdr = {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36", "Accept": "text/csv,*/*"}
+    want = _norm(name)
+
+    def one(day):
+        url = f"https://archives.nseindia.com/content/indices/ind_close_all_{day.strftime('%d%m%Y')}.csv"
+        try:
+            r = requests.get(url, headers=hdr, timeout=15)
+        except Exception as e:
+            return day, "err", f"{type(e).__name__}: {e}"
+        if r.status_code != 200:
+            return day, "no", r.status_code
+        lines = r.text.strip().splitlines()
+        if len(lines) < 2:
+            return day, "no", "empty"
+        hdrs = [h.strip().lower() for h in lines[0].split(",")]
+        try:
+            ni = hdrs.index("index name"); ci = next(i for i, h in enumerate(hdrs) if h.startswith("closing"))
+        except Exception:
+            return day, "err", "unexpected columns: " + lines[0][:80]
+        for ln in lines[1:]:
+            f = [x.strip().strip('"') for x in ln.split(",")]
+            if len(f) > ci and _norm(f[ni]) == want:
+                try:
+                    return day, "ok", float(f[ci])
+                except ValueError:
+                    return day, "no", "bad number"
+        return day, "none", None          # file exists but the index is not in it
+
+    today = NOW.date()
+    days = [start + dt.timedelta(days=i) for i in range((today - start).days + 1)]
+    days = [d for d in days if d.weekday() < 5]
+    # probe the most recent week first so we fail fast if the host is unreachable
+    probe = [one(d) for d in days[-6:]]
+    if not any(r[1] in ("ok", "none") for r in probe):
+        log("    nse archive unreachable: " + "; ".join(f"{r[0]}:{r[2]}" for r in probe[:3]))
+        return {}
+    if not any(r[1] == "ok" for r in probe):
+        log(f"    nse archive reachable but index name {name!r} not found in recent files")
+        return {}
+    res = probe + list(ThreadPoolExecutor(max_workers=8).map(one, days[:-6]))
+    return {r[0].strftime("%Y-%m-%d"): r[2] for r in res if r[1] == "ok" and r[2] > 0}
+
+
 def fetch_stooq(sym):
     """Fallback CSV source (daily closes, full history)."""
     try:
@@ -229,17 +279,28 @@ def get_bars(ins, full):
             src = t
             break
     if not bars and ins.get("cross"):                         # build INR cross from a USD pair
-        c = ins["cross"]; tried.append(c["ticker"] + "×USDINR")
-        x, u = fetch_yahoo(c["ticker"], period), fetch_yahoo("USDINR=X", period)
-        if x and u:
-            g = ffill_lookup(u)
-            bars = {d: (1 / v if c["inv"] else v) * g(d) for d, v in x.items() if g(d)}
-            src = c["ticker"] + " × USDINR=X"
+        c = ins["cross"]; code = ins.get("code", "")
+        alts = [c["ticker"]] + ([f"{code}=X", f"USD{code}=X"] + (["CNH=X"] if code == "CNY" else []) if c["inv"] else [])
+        u = fetch_yahoo("USDINR=X", period)
+        for t in dict.fromkeys(alts):
+            tried.append(t + "×USDINR")
+            x = fetch_yahoo(t, period)
+            if x and u:
+                g = ffill_lookup(u)
+                bars = {d: (1 / v if c["inv"] else v) * g(d) for d, v in x.items() if g(d)}
+                src = t + " × USDINR=X"
+                break
     if not bars and ins.get("stooq"):
         tried.append("stooq:" + ins["stooq"])
         bars = fetch_stooq(ins["stooq"])
         if bars:
             src = "stooq.com"
+    if not bars and ins.get("nse"):
+        tried.append("nse-archive:" + ins["nse"])
+        a0 = (dt.date.fromisoformat(max(existing)) - dt.timedelta(days=10)) if existing else dt.date(ins.get("nse_from_year", 2019), 1, 1)
+        bars = fetch_nse_archive(ins["nse"], a0)
+        if bars:
+            src = "nseindia.com archive"
     if not bars and ins.get("nse"):
         tried.append("niftyindices:" + ins["nse"])
         start = (dt.date.fromisoformat(max(existing)) - dt.timedelta(days=10)) if existing else dt.date(2010, 1, 1)
