@@ -10,7 +10,7 @@ Daily updater for the Market Tracker.
 Source: Yahoo Finance (via yfinance). Nifty indices fall back to niftyindices.com
 if none of the Yahoo tickers return data.
 """
-import argparse, datetime as dt, json, math, pathlib, sys, time
+import argparse, datetime as dt, json, math, pathlib, re, sys, time
 
 import pandas as pd
 import requests
@@ -63,6 +63,8 @@ def fetch_niftyindices(name, start):
             name, a.strftime("%d-%b-%Y"), b.strftime("%d-%b-%Y"), name)
         try:
             r = s.post(url, headers=hdr, data=json.dumps({"cinfo": info}), timeout=30)
+            if r.status_code != 200:
+                log(f"    niftyindices HTTP {r.status_code}: {r.text[:100]!r}")
             rows = json.loads(r.json()["d"])
             for row in rows:
                 d = dt.datetime.strptime(row["HistoricalDate"], "%d %b %Y").strftime("%Y-%m-%d")
@@ -77,6 +79,55 @@ def fetch_niftyindices(name, start):
 
 
 # ---------------------------------------------------------------- helpers
+
+def fetch_stooq(sym):
+    """Fallback CSV source (daily closes, full history)."""
+    try:
+        r = requests.get("https://stooq.com/q/d/l/", params={"s": sym, "i": "d"}, timeout=30,
+                         headers={"User-Agent": "Mozilla/5.0"})
+        lines = r.text.strip().splitlines()
+        if not lines or not lines[0].lower().startswith("date"):
+            log(f"    stooq {sym}: unexpected reply: {r.text[:80]!r}")
+            return {}
+        hdr = lines[0].lower().split(","); ci = hdr.index("close")
+        out = {}
+        for ln in lines[1:]:
+            f = ln.split(",")
+            try:
+                v = float(f[ci])
+                if v > 0: out[f[0]] = v
+            except Exception:
+                pass
+        return out
+    except Exception as e:
+        log(f"    stooq {sym}: {type(e).__name__}: {e}")
+        return {}
+
+
+def _name_ok(ins, q):
+    """Only accept a search hit whose name really matches the instrument (guards against e.g. Midcap vs Smallcap)."""
+    hay = " ".join(str(q.get(k, "")) for k in ("shortname", "longname", "symbol")).lower().replace("_", " ")
+    need = ins.get("match") or [w for w in re.split(r"[^a-z0-9]+", ins["name"].lower()) if w and w not in ("and", "the", "index")]
+    return all(any(alt in hay for alt in n.split("|")) for n in need)
+
+
+def discover_yahoo(ins, period):
+    """Search Yahoo by name; use the first hit that matches and returns data. Logs the symbol so it can be pinned."""
+    try:
+        quotes = yf.Search(ins.get("q") or ins["name"], max_results=10, news_count=0).quotes
+    except Exception as e:
+        log(f"    yahoo search failed: {type(e).__name__}: {e}")
+        return {}, None
+    cand = [q for q in quotes if q.get("symbol")]
+    log("    search hits: " + "; ".join(f"{q['symbol']} [{q.get('shortname') or q.get('longname')}]" for q in cand[:8]))
+    for q in cand:
+        if _name_ok(ins, q):
+            bars = fetch_yahoo(q["symbol"], period)
+            if bars:
+                log(f"    >>> discovered {q['symbol']} for {ins['id']} – add it to tickers in data/instruments.json to pin it")
+                return bars, q["symbol"]
+    return {}, None
+
 def drop_unfinished(bars, close_hhmm):
     """Never store a bar that is still forming. `close_hhmm` = UTC time after which today's bar is final."""
     now_hm = NOW.strftime("%H:%M")
@@ -184,12 +235,22 @@ def get_bars(ins, full):
             g = ffill_lookup(u)
             bars = {d: (1 / v if c["inv"] else v) * g(d) for d, v in x.items() if g(d)}
             src = c["ticker"] + " × USDINR=X"
+    if not bars and ins.get("stooq"):
+        tried.append("stooq:" + ins["stooq"])
+        bars = fetch_stooq(ins["stooq"])
+        if bars:
+            src = "stooq.com"
     if not bars and ins.get("nse"):
         tried.append("niftyindices:" + ins["nse"])
         start = (dt.date.fromisoformat(max(existing)) - dt.timedelta(days=10)) if existing else dt.date(2010, 1, 1)
         bars = fetch_niftyindices(ins["nse"], start)
         if bars:
             src = "niftyindices.com"
+    if not bars and ins["kind"] != "commodity":
+        tried.append("yahoo-search")
+        bars, found = discover_yahoo(ins, period)
+        if bars:
+            src = found + " (auto)"
     return existing, drop_unfinished(bars, ins.get("close", "23:59")), src, tried
 
 
