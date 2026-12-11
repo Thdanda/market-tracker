@@ -130,6 +130,32 @@ def fetch_nse_archive(name, start):
     return {r[0].strftime("%Y-%m-%d"): r[2] for r in res if r[1] == "ok" and r[2] > 0}
 
 
+def fetch_frankfurter(code, start):
+    """ECB reference rates via frankfurter.dev (free, no key). Used only if Yahoo has no usable pair."""
+    from concurrent.futures import ThreadPoolExecutor
+    end = NOW.date()
+    spans, a = [], start
+    while a <= end:
+        b = min(a + dt.timedelta(days=80), end); spans.append((a, b)); a = b + dt.timedelta(days=1)
+
+    def one(sp):
+        url = f"https://api.frankfurter.dev/v1/{sp[0]}..{sp[1]}"
+        for attempt in range(2):
+            try:
+                r = requests.get(url, params={"base": code, "symbols": "INR"}, timeout=20)
+                if r.status_code == 200:
+                    return {d: float(v["INR"]) for d, v in r.json().get("rates", {}).items() if "INR" in v}
+                log(f"    frankfurter HTTP {r.status_code}: {r.text[:80]!r}")
+            except Exception as e:
+                log(f"    frankfurter {sp[0]}: {type(e).__name__}: {e}")
+            time.sleep(1)
+        return {}
+    out = {}
+    for part in ThreadPoolExecutor(max_workers=4).map(one, spans):
+        out.update(part)
+    return out
+
+
 def fetch_stooq(sym):
     """Fallback CSV source (daily closes, full history)."""
     try:
@@ -290,6 +316,12 @@ def get_bars(ins, full):
                 bars = {d: (1 / v if c["inv"] else v) * g(d) for d, v in x.items() if g(d)}
                 src = t + " × USDINR=X"
                 break
+    if not bars and ins["kind"] == "fx" and ins.get("code") and ins["code"] != "INR":
+        tried.append("frankfurter:" + ins["code"])
+        f0 = (dt.date.fromisoformat(max(existing)) - dt.timedelta(days=10)) if existing else dt.date(2010, 1, 1)
+        bars = fetch_frankfurter(ins["code"], f0)
+        if bars:
+            src = "frankfurter.dev (ECB)"
     if not bars and ins.get("stooq"):
         tried.append("stooq:" + ins["stooq"])
         bars = fetch_stooq(ins["stooq"])
