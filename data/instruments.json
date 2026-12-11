@@ -1,0 +1,740 @@
+[
+ {
+  "id": "sensex",
+  "name": "Sensex",
+  "group": "india",
+  "sub": "Broad market",
+  "kind": "index",
+  "tickers": [
+   "^BSESN"
+  ],
+  "close": "10:30",
+  "dec": 2
+ },
+ {
+  "id": "nifty50",
+  "name": "Nifty 50",
+  "group": "india",
+  "sub": "Broad market",
+  "kind": "index",
+  "tickers": [
+   "^NSEI"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY 50"
+ },
+ {
+  "id": "niftynext50",
+  "name": "Nifty Next 50",
+  "group": "india",
+  "sub": "Broad market",
+  "kind": "index",
+  "tickers": [
+   "^NSMIDCP",
+   "NIFTY_NEXT_50.NS"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY NEXT 50"
+ },
+ {
+  "id": "nifty100",
+  "name": "Nifty 100",
+  "group": "india",
+  "sub": "Broad market",
+  "kind": "index",
+  "tickers": [
+   "^CNX100",
+   "NIFTY_100.NS"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY 100"
+ },
+ {
+  "id": "niftymid100",
+  "name": "Nifty Midcap 100",
+  "group": "india",
+  "sub": "Broad market",
+  "kind": "index",
+  "tickers": [
+   "NIFTY_MIDCAP_100.NS",
+   "^CNXMIDCAP"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY MIDCAP 100"
+ },
+ {
+  "id": "niftysmall100",
+  "name": "Nifty Smallcap 100",
+  "group": "india",
+  "sub": "Broad market",
+  "kind": "index",
+  "tickers": [
+   "^CNXSC",
+   "NIFTY_SMLCAP_100.NS"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY SMALLCAP 100"
+ },
+ {
+  "id": "niftymicro250",
+  "name": "Nifty Microcap 250",
+  "group": "india",
+  "sub": "Broad market",
+  "kind": "index",
+  "tickers": [
+   "NIFTY_MICROCAP250.NS"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY MICROCAP 250"
+ },
+ {
+  "id": "niftyit",
+  "name": "Nifty IT",
+  "group": "india",
+  "sub": "Sectoral",
+  "kind": "index",
+  "tickers": [
+   "^CNXIT"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY IT"
+ },
+ {
+  "id": "niftyauto",
+  "name": "Nifty Auto",
+  "group": "india",
+  "sub": "Sectoral",
+  "kind": "index",
+  "tickers": [
+   "^CNXAUTO"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY AUTO"
+ },
+ {
+  "id": "niftypharma",
+  "name": "Nifty Pharma",
+  "group": "india",
+  "sub": "Sectoral",
+  "kind": "index",
+  "tickers": [
+   "^CNXPHARMA"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY PHARMA"
+ },
+ {
+  "id": "niftyfmcg",
+  "name": "Nifty FMCG",
+  "group": "india",
+  "sub": "Sectoral",
+  "kind": "index",
+  "tickers": [
+   "^CNXFMCG"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY FMCG"
+ },
+ {
+  "id": "niftybank",
+  "name": "Nifty Bank",
+  "group": "india",
+  "sub": "Sectoral",
+  "kind": "index",
+  "tickers": [
+   "^NSEBANK"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY BANK"
+ },
+ {
+  "id": "niftydefence",
+  "name": "Nifty Defence",
+  "group": "india",
+  "sub": "Sectoral",
+  "kind": "index",
+  "tickers": [
+   "NIFTY_INDIA_DEFENCE.NS"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY INDIA DEFENCE"
+ },
+ {
+  "id": "niftymetal",
+  "name": "Nifty Metal",
+  "group": "india",
+  "sub": "Sectoral",
+  "kind": "index",
+  "tickers": [
+   "^CNXMETAL"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY METAL"
+ },
+ {
+  "id": "niftyinfra",
+  "name": "Nifty Infrastructure",
+  "group": "india",
+  "sub": "Sectoral",
+  "kind": "index",
+  "tickers": [
+   "^CNXINFRA"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY INFRASTRUCTURE"
+ },
+ {
+  "id": "niftyhealth",
+  "name": "Nifty Healthcare",
+  "group": "india",
+  "sub": "Sectoral",
+  "kind": "index",
+  "tickers": [
+   "NIFTY_HEALTHCARE.NS",
+   "^CNXHEALTH"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY HEALTHCARE INDEX"
+ },
+ {
+  "id": "niftymedia",
+  "name": "Nifty Media",
+  "group": "india",
+  "sub": "Sectoral",
+  "kind": "index",
+  "tickers": [
+   "^CNXMEDIA"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY MEDIA"
+ },
+ {
+  "id": "niftychem",
+  "name": "Nifty Chemical",
+  "group": "india",
+  "sub": "Sectoral",
+  "kind": "index",
+  "tickers": [
+   "NIFTY_CHEMICALS.NS"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY CHEMICALS"
+ },
+ {
+  "id": "niftyoilgas",
+  "name": "Nifty Oil and Gas",
+  "group": "india",
+  "sub": "Sectoral",
+  "kind": "index",
+  "tickers": [
+   "NIFTY_OIL_AND_GAS.NS",
+   "^CNXOILGAS"
+  ],
+  "close": "10:30",
+  "dec": 2,
+  "nse": "NIFTY OIL & GAS"
+ },
+ {
+  "id": "sp500",
+  "name": "S&P 500",
+  "group": "developed",
+  "sub": "Developed markets",
+  "kind": "index",
+  "tickers": [
+   "^GSPC"
+  ],
+  "close": "21:30",
+  "dec": 2,
+  "country": "United States"
+ },
+ {
+  "id": "nikkei225",
+  "name": "Nikkei 225",
+  "group": "developed",
+  "sub": "Developed markets",
+  "kind": "index",
+  "tickers": [
+   "^N225"
+  ],
+  "close": "08:00",
+  "dec": 2,
+  "country": "Japan"
+ },
+ {
+  "id": "ftse100",
+  "name": "FTSE 100",
+  "group": "developed",
+  "sub": "Developed markets",
+  "kind": "index",
+  "tickers": [
+   "^FTSE"
+  ],
+  "close": "17:00",
+  "dec": 2,
+  "country": "United Kingdom"
+ },
+ {
+  "id": "sptsx",
+  "name": "S&P/TSX Composite",
+  "group": "developed",
+  "sub": "Developed markets",
+  "kind": "index",
+  "tickers": [
+   "^GSPTSE"
+  ],
+  "close": "21:30",
+  "dec": 2,
+  "country": "Canada"
+ },
+ {
+  "id": "smi",
+  "name": "SMI",
+  "group": "developed",
+  "sub": "Developed markets",
+  "kind": "index",
+  "tickers": [
+   "^SSMI"
+  ],
+  "close": "17:00",
+  "dec": 2,
+  "country": "Switzerland"
+ },
+ {
+  "id": "taiex",
+  "name": "TAIEX",
+  "group": "emerging",
+  "sub": "Emerging markets",
+  "kind": "index",
+  "tickers": [
+   "^TWII"
+  ],
+  "close": "06:30",
+  "dec": 2,
+  "country": "Taiwan"
+ },
+ {
+  "id": "shanghai",
+  "name": "Shanghai Composite",
+  "group": "emerging",
+  "sub": "Emerging markets",
+  "kind": "index",
+  "tickers": [
+   "000001.SS"
+  ],
+  "close": "08:00",
+  "dec": 2,
+  "country": "China"
+ },
+ {
+  "id": "kospi",
+  "name": "KOSPI",
+  "group": "emerging",
+  "sub": "Emerging markets",
+  "kind": "index",
+  "tickers": [
+   "^KS11"
+  ],
+  "close": "07:00",
+  "dec": 2,
+  "country": "South Korea"
+ },
+ {
+  "id": "ibovespa",
+  "name": "Ibovespa",
+  "group": "emerging",
+  "sub": "Emerging markets",
+  "kind": "index",
+  "tickers": [
+   "^BVSP"
+  ],
+  "close": "21:00",
+  "dec": 2,
+  "country": "Brazil"
+ },
+ {
+  "id": "jse",
+  "name": "JSE All Share",
+  "group": "emerging",
+  "sub": "Emerging markets",
+  "kind": "index",
+  "tickers": [
+   "^J203.JO",
+   "J203.JO"
+  ],
+  "close": "16:30",
+  "dec": 2,
+  "country": "South Africa"
+ },
+ {
+  "id": "tasi",
+  "name": "TASI",
+  "group": "emerging",
+  "sub": "Emerging markets",
+  "kind": "index",
+  "tickers": [
+   "^TASI.SR",
+   "TASI.SR"
+  ],
+  "close": "13:00",
+  "dec": 2,
+  "country": "Saudi Arabia"
+ },
+ {
+  "id": "ipc",
+  "name": "S&P/BMV IPC",
+  "group": "emerging",
+  "sub": "Emerging markets",
+  "kind": "index",
+  "tickers": [
+   "^MXX"
+  ],
+  "close": "21:30",
+  "dec": 2,
+  "country": "Mexico"
+ },
+ {
+  "id": "dfm",
+  "name": "DFM General",
+  "group": "emerging",
+  "sub": "Emerging markets",
+  "kind": "index",
+  "tickers": [
+   "DFMGI.AE",
+   "^DFMGI"
+  ],
+  "close": "11:00",
+  "dec": 2,
+  "country": "UAE"
+ },
+ {
+  "id": "wig20",
+  "name": "WIG20",
+  "group": "emerging",
+  "sub": "Emerging markets",
+  "kind": "index",
+  "tickers": [
+   "WIG20.WA",
+   "^WIG20"
+  ],
+  "close": "17:00",
+  "dec": 2,
+  "country": "Poland"
+ },
+ {
+  "id": "gold",
+  "name": "Gold",
+  "group": "commodities",
+  "sub": "Commodities",
+  "kind": "commodity",
+  "tickers": [
+   "GC=F"
+  ],
+  "close": "22:30",
+  "dec": 2,
+  "dual": true,
+  "sym_usd": "$",
+  "unit_usd": "per troy oz",
+  "unit_inr": "per 10 g",
+  "inr_mult": 0.3215074656862798,
+  "sym_inr": "₹"
+ },
+ {
+  "id": "silver",
+  "name": "Silver",
+  "group": "commodities",
+  "sub": "Commodities",
+  "kind": "commodity",
+  "tickers": [
+   "SI=F"
+  ],
+  "close": "22:30",
+  "dec": 2,
+  "dual": true,
+  "sym_usd": "$",
+  "unit_usd": "per troy oz",
+  "unit_inr": "per kg",
+  "inr_mult": 32.15074656862798,
+  "sym_inr": "₹"
+ },
+ {
+  "id": "crude",
+  "name": "Crude Oil (WTI)",
+  "group": "commodities",
+  "sub": "Commodities",
+  "kind": "commodity",
+  "tickers": [
+   "CL=F"
+  ],
+  "close": "22:30",
+  "dec": 2,
+  "dual": false,
+  "sym_usd": "$",
+  "unit_usd": "per barrel"
+ },
+ {
+  "id": "brent",
+  "name": "Brent Crude",
+  "group": "commodities",
+  "sub": "Commodities",
+  "kind": "commodity",
+  "tickers": [
+   "BZ=F"
+  ],
+  "close": "22:30",
+  "dec": 2,
+  "dual": true,
+  "sym_usd": "$",
+  "unit_usd": "per barrel",
+  "unit_inr": "per barrel",
+  "inr_mult": 1.0,
+  "sym_inr": "₹"
+ },
+ {
+  "id": "copper",
+  "name": "Copper",
+  "group": "commodities",
+  "sub": "Commodities",
+  "kind": "commodity",
+  "tickers": [
+   "HG=F"
+  ],
+  "close": "22:30",
+  "dec": 2,
+  "dual": true,
+  "sym_usd": "$",
+  "unit_usd": "per lb",
+  "unit_inr": "per kg",
+  "inr_mult": 2.2046226218,
+  "sym_inr": "₹",
+  "dec_usd": 4
+ },
+ {
+  "id": "usd",
+  "name": "US Dollar (USD)",
+  "code": "USD",
+  "group": "currencies",
+  "sub": "Currencies vs INR",
+  "kind": "fx",
+  "tickers": [
+   "USDINR=X"
+  ],
+  "close": "23:59",
+  "dec": 4,
+  "sym": "₹"
+ },
+ {
+  "id": "eur",
+  "name": "Euro (EUR)",
+  "code": "EUR",
+  "group": "currencies",
+  "sub": "Currencies vs INR",
+  "kind": "fx",
+  "tickers": [
+   "EURINR=X"
+  ],
+  "close": "23:59",
+  "dec": 4,
+  "sym": "₹",
+  "cross": {
+   "ticker": "EURUSD=X",
+   "inv": false
+  }
+ },
+ {
+  "id": "gbp",
+  "name": "British Pound (GBP)",
+  "code": "GBP",
+  "group": "currencies",
+  "sub": "Currencies vs INR",
+  "kind": "fx",
+  "tickers": [
+   "GBPINR=X"
+  ],
+  "close": "23:59",
+  "dec": 4,
+  "sym": "₹",
+  "cross": {
+   "ticker": "GBPUSD=X",
+   "inv": false
+  }
+ },
+ {
+  "id": "jpy",
+  "name": "Japanese Yen (JPY)",
+  "code": "JPY",
+  "group": "currencies",
+  "sub": "Currencies vs INR",
+  "kind": "fx",
+  "tickers": [
+   "JPYINR=X"
+  ],
+  "close": "23:59",
+  "dec": 4,
+  "sym": "₹",
+  "cross": {
+   "ticker": "USDJPY=X",
+   "inv": true
+  }
+ },
+ {
+  "id": "cny",
+  "name": "Chinese Yuan (CNY)",
+  "code": "CNY",
+  "group": "currencies",
+  "sub": "Currencies vs INR",
+  "kind": "fx",
+  "tickers": [
+   "CNYINR=X"
+  ],
+  "close": "23:59",
+  "dec": 4,
+  "sym": "₹",
+  "cross": {
+   "ticker": "USDCNY=X",
+   "inv": true
+  }
+ },
+ {
+  "id": "cad",
+  "name": "Canadian Dollar (CAD)",
+  "code": "CAD",
+  "group": "currencies",
+  "sub": "Currencies vs INR",
+  "kind": "fx",
+  "tickers": [
+   "CADINR=X"
+  ],
+  "close": "23:59",
+  "dec": 4,
+  "sym": "₹",
+  "cross": {
+   "ticker": "USDCAD=X",
+   "inv": true
+  }
+ },
+ {
+  "id": "hkd",
+  "name": "Hong Kong Dollar (HKD)",
+  "code": "HKD",
+  "group": "currencies",
+  "sub": "Currencies vs INR",
+  "kind": "fx",
+  "tickers": [
+   "HKDINR=X"
+  ],
+  "close": "23:59",
+  "dec": 4,
+  "sym": "₹",
+  "cross": {
+   "ticker": "USDHKD=X",
+   "inv": true
+  }
+ },
+ {
+  "id": "aud",
+  "name": "Australian Dollar (AUD)",
+  "code": "AUD",
+  "group": "currencies",
+  "sub": "Currencies vs INR",
+  "kind": "fx",
+  "tickers": [
+   "AUDINR=X"
+  ],
+  "close": "23:59",
+  "dec": 4,
+  "sym": "₹",
+  "cross": {
+   "ticker": "AUDUSD=X",
+   "inv": false
+  }
+ },
+ {
+  "id": "sgd",
+  "name": "Singapore Dollar (SGD)",
+  "code": "SGD",
+  "group": "currencies",
+  "sub": "Currencies vs INR",
+  "kind": "fx",
+  "tickers": [
+   "SGDINR=X"
+  ],
+  "close": "23:59",
+  "dec": 4,
+  "sym": "₹",
+  "cross": {
+   "ticker": "USDSGD=X",
+   "inv": true
+  }
+ },
+ {
+  "id": "chf",
+  "name": "Swiss Franc (CHF)",
+  "code": "CHF",
+  "group": "currencies",
+  "sub": "Currencies vs INR",
+  "kind": "fx",
+  "tickers": [
+   "CHFINR=X"
+  ],
+  "close": "23:59",
+  "dec": 4,
+  "sym": "₹",
+  "cross": {
+   "ticker": "USDCHF=X",
+   "inv": true
+  }
+ },
+ {
+  "id": "thb",
+  "name": "Thai Baht (THB)",
+  "code": "THB",
+  "group": "currencies",
+  "sub": "Currencies vs INR",
+  "kind": "fx",
+  "tickers": [
+   "THBINR=X"
+  ],
+  "close": "23:59",
+  "dec": 4,
+  "sym": "₹",
+  "cross": {
+   "ticker": "USDTHB=X",
+   "inv": true
+  }
+ },
+ {
+  "id": "myr",
+  "name": "Malaysian Ringgit (MYR)",
+  "code": "MYR",
+  "group": "currencies",
+  "sub": "Currencies vs INR",
+  "kind": "fx",
+  "tickers": [
+   "MYRINR=X"
+  ],
+  "close": "23:59",
+  "dec": 4,
+  "sym": "₹",
+  "cross": {
+   "ticker": "USDMYR=X",
+   "inv": true
+  }
+ }
+]
