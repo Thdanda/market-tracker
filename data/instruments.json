@@ -74,11 +74,18 @@
   "kind": "index",
   "tickers": [
    "^CNXSC",
-   "NIFTY_SMLCAP_100.NS"
+   "NIFTYSMLCAP100.NS",
+   "NIFTY_SMLCAP_100.NS",
+   "NIFTY_SMALLCAP_100.NS"
   ],
   "close": "10:30",
   "dec": 2,
-  "nse": "NIFTY SMALLCAP 100"
+  "nse": "NIFTY SMALLCAP 100",
+  "match": [
+   "nifty",
+   "100",
+   "smallcap|smlcap|small cap"
+  ]
  },
  {
   "id": "niftymicro250",
@@ -87,11 +94,18 @@
   "sub": "Broad market",
   "kind": "index",
   "tickers": [
-   "NIFTY_MICROCAP250.NS"
+   "NIFTY_MICROCAP250.NS",
+   "NIFTYMICROCAP250.NS",
+   "NIFTY_MICROCAP_250.NS"
   ],
   "close": "10:30",
   "dec": 2,
-  "nse": "NIFTY MICROCAP 250"
+  "nse": "NIFTY MICROCAP 250",
+  "match": [
+   "nifty",
+   "250",
+   "microcap|micro cap"
+  ]
  },
  {
   "id": "niftyit",
@@ -165,11 +179,17 @@
   "sub": "Sectoral",
   "kind": "index",
   "tickers": [
-   "NIFTY_INDIA_DEFENCE.NS"
+   "NIFTY_IND_DEFENCE.NS",
+   "NIFTY_INDIA_DEFENCE.NS",
+   "NIFTYINDDEFENCE.NS"
   ],
   "close": "10:30",
   "dec": 2,
-  "nse": "NIFTY INDIA DEFENCE"
+  "nse": "NIFTY INDIA DEFENCE",
+  "match": [
+   "nifty",
+   "defence"
+  ]
  },
  {
   "id": "niftymetal",
@@ -205,11 +225,16 @@
   "kind": "index",
   "tickers": [
    "NIFTY_HEALTHCARE.NS",
-   "^CNXHEALTH"
+   "^CNXHEALTH",
+   "NIFTYHEALTHCARE.NS"
   ],
   "close": "10:30",
   "dec": 2,
-  "nse": "NIFTY HEALTHCARE INDEX"
+  "nse": "NIFTY HEALTHCARE INDEX",
+  "match": [
+   "nifty",
+   "healthcare"
+  ]
  },
  {
   "id": "niftymedia",
@@ -231,11 +256,16 @@
   "sub": "Sectoral",
   "kind": "index",
   "tickers": [
-   "NIFTY_CHEMICALS.NS"
+   "NIFTY_CHEMICALS.NS",
+   "NIFTYCHEMICALS.NS"
   ],
   "close": "10:30",
   "dec": 2,
-  "nse": "NIFTY CHEMICALS"
+  "nse": "NIFTY CHEMICALS",
+  "match": [
+   "nifty",
+   "chemical"
+  ]
  },
  {
   "id": "niftyoilgas",
@@ -245,11 +275,18 @@
   "kind": "index",
   "tickers": [
    "NIFTY_OIL_AND_GAS.NS",
-   "^CNXOILGAS"
+   "^CNXOILGAS",
+   "NIFTYOILGAS.NS",
+   "NIFTY_OIL_GAS.NS"
   ],
   "close": "10:30",
   "dec": 2,
-  "nse": "NIFTY OIL & GAS"
+  "nse": "NIFTY OIL & GAS",
+  "match": [
+   "nifty",
+   "oil",
+   "gas"
+  ]
  },
  {
   "id": "sp500",
@@ -431,11 +468,16 @@
   "kind": "index",
   "tickers": [
    "WIG20.WA",
-   "^WIG20"
+   "^WIG20",
+   "WIG20.PL"
   ],
   "close": "17:00",
   "dec": 2,
-  "country": "Poland"
+  "country": "Poland",
+  "stooq": "wig20",
+  "match": [
+   "wig20|wig 20"
+  ]
  },
  {
   "id": "gold",
@@ -607,7 +649,7 @@
   "dec": 4,
   "sym": "₹",
   "cross": {
-   "ticker": "USDCNY=X",
+   "ticker": "CNY=X",
    "inv": true
   }
  },
