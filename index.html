@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Market Tracker – Indian &amp; global indices, commodities, currencies</title>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root { --bg:#f5f7fa; --card:#fff; --text:#1c2430; --muted:#6b7686; --line:#e5e9ef; --pos:#0a8a5f; --neg:#d23b3b; --accent:#2457d6; --b:#e8643c; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 1.2rem 1rem 3rem; }
+  h1 { font-size: 1.3rem; margin: 0; }
+  .top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:.4rem 1rem; margin-bottom:.8rem; }
+  .top a { color:inherit; text-decoration:none; }
+  .search { position: relative; }
+  .search input { width:100%; padding:.8rem 1rem; font-size:1rem; border:1px solid #c9d1dc; border-radius:10px; background:#fff; font-family:inherit; }
+  .dd { position:absolute; left:0; right:0; top:100%; z-index:20; background:#fff; border:1px solid var(--line); border-radius:10px; margin:.3rem 0 0; padding:0; list-style:none; max-height:320px; overflow-y:auto; box-shadow:0 8px 24px rgba(0,0,0,.08); }
+  .dd li { padding:.6rem .9rem; border-bottom:1px solid var(--line); cursor:pointer; font-size:.95rem; display:flex; justify-content:space-between; gap:1rem; }
+  .dd li:hover, .dd li.hl { background:#f1f5ff; } .dd li.muted { cursor:default; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1.1rem 1.2rem; margin-top:1rem; }
+  .card h2 { font-size:1.05rem; margin:0 0 .8rem; }
+  .muted { color:var(--muted); font-size:.88rem; }
+  .pos { color:var(--pos); } .neg { color:var(--neg); }
+  .head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:1rem; align-items:flex-end; }
+  .head h2 { font-size:1.25rem; margin:0 0 .3rem; }
+  .tags span { display:inline-block; background:#eef2f9; color:#33415c; border-radius:20px; padding:.15rem .65rem; font-size:.78rem; margin:0 .3rem .3rem 0; }
+  .navbox { text-align:right; } .navbox .pair { display:flex; gap:1.6rem; justify-content:flex-end; flex-wrap:wrap; }
+  .nav { font-size:2rem; font-weight:700; line-height:1.1; }
+  .nav small { font-size:.9rem; font-weight:500; color:var(--muted); margin-left:.25rem; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:.5rem .3rem; border-bottom:1px solid var(--line); font-size:.93rem; }
+  th { color:var(--muted); font-weight:500; }
+  td.r, th.r { text-align:right; font-variant-numeric:tabular-nums; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  @media (max-width:700px) { .grid { grid-template-columns:1fr; } .navbox, .navbox .pair { text-align:left; justify-content:flex-start; } }
+  .ranges { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; }
+  .ranges button, .seg button { border:1px solid var(--line); background:#fff; padding:.3rem .7rem; border-radius:20px; cursor:pointer; font-size:.82rem; font-family:inherit; color:var(--text); }
+  .ranges button.on, .seg button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .ranges .sp { flex:1; }
+  .seg { display:flex; gap:.3rem; }
+  .chartbox { position:relative; height:320px; margin-top:.8rem; }
+  .form { display:flex; flex-wrap:wrap; gap:.8rem; margin-bottom:.8rem; }
+  .form label { font-size:.85rem; color:var(--muted); display:block; margin-bottom:.2rem; }
+  .form input { padding:.5rem; border:1px solid #c9d1dc; border-radius:8px; width:130px; font-size:.95rem; font-family:inherit; }
+  .stat { display:flex; justify-content:space-between; gap:1rem; padding:.45rem 0; border-bottom:1px solid var(--line); font-size:.93rem; }
+  .stat:last-child { border-bottom:none; } .stat strong { text-align:right; }
+  .tabs { position:sticky; top:0; z-index:5; display:flex; gap:.2rem; overflow-x:auto; background:var(--bg); padding:.6rem 0 .5rem; margin-top:1rem; border-bottom:1px solid var(--line); scrollbar-width:thin; }
+  .tabs button { flex:none; border:0; background:transparent; padding:.5rem .85rem; font-size:.92rem; color:var(--muted); cursor:pointer; border-radius:8px; font-family:inherit; }
+  .tabs button:hover { background:#eaeef6; } .tabs button.on { background:var(--accent); color:#fff; }
+  .tabs button:focus-visible, .ranges button:focus-visible, .seg button:focus-visible, .chips button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .panel { display:none; } .panel.on { display:block; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:.7rem; }
+  .kpi { background:#f7f9fc; border-radius:10px; padding:.7rem .8rem; }
+  .kpi .muted { display:block; margin-bottom:.15rem; } .kpi strong { font-size:1.1rem; } .kpi div.s { font-size:.78rem; color:var(--muted); margin-top:.1rem; }
+  .hidden { display:none !important; }
+  .note { background:#fff8e6; border:1px solid #f1dfae; border-radius:10px; padding:.6rem .9rem; font-size:.88rem; margin-top:1rem; }
+  .dot { display:inline-block; width:11px; height:11px; border-radius:50%; flex:none; margin-right:.45rem; } .dot.a { background:var(--accent); } .dot.b { background:var(--b); }
+  .cmp-pick { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem; margin:.8rem 0 .6rem; }
+  .cmp-chip { display:flex; align-items:center; flex:1 1 240px; min-width:0; padding:.6rem .9rem; border:1px solid var(--line); border-radius:10px; background:#fff; }
+  .cmp-chip strong { display:block; overflow-wrap:anywhere; font-size:.95rem; }
+  .cmp-vs { color:var(--muted); font-weight:600; }
+  .chips { display:flex; flex-wrap:wrap; gap:.4rem; margin:.7rem 0 0; align-items:center; }
+  .chips button { border:1px solid var(--line); background:#fff; border-radius:20px; padding:.3rem .75rem; font-size:.82rem; cursor:pointer; font-family:inherit; color:var(--text); }
+  .chips button:hover { background:#f1f5ff; border-color:#b9c8ee; } .chips button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  /* market table */
+  .mt { background:#fff; border:1px solid var(--line); border-radius:12px; overflow-x:auto; margin-top:1rem; }
+  .mt table { min-width:720px; }
+  .mt th { background:#f6f7fb; color:var(--text); font-weight:700; font-size:.85rem; padding:.7rem .7rem; white-space:nowrap; border-bottom:1px solid var(--line); }
+  .mt th[data-k] { cursor:pointer; user-select:none; } .mt th i { font-style:normal; color:#9aa1ad; margin-left:.25rem; font-size:.75rem; } .mt th.act i { color:var(--text); }
+  .mt td { padding:.65rem .7rem; vertical-align:middle; }
+  .mt tr.row { cursor:pointer; } .mt tr.row:hover td { background:#f7f9fd; }
+  .mt tr.me td { background:linear-gradient(90deg,#e4f3dd,#f3faf0); }
+  .mt td.nm { font-weight:600; } .mt td.nm .muted { display:block; font-weight:400; font-size:.78rem; }
+  .mt tr.sub td { background:#f3f5f9; color:var(--muted); font-size:.78rem; font-weight:600; padding:.4rem .7rem; }
+  .mt td.l2 div + div { color:var(--muted); font-size:.84rem; }
+  .gh { margin:1.6rem 0 0; font-size:1.05rem; display:flex; justify-content:space-between; align-items:baseline; }
+  .stale { color:#b36b00; font-size:.74rem; }
+  svg.sp { width:84px; height:26px; display:block; margin-left:auto; }
+  .foot { margin-top:1.5rem; font-size:.78rem; color:var(--muted); line-height:1.5; }
+  .bar { position:relative; height:6px; background:#e5e9ef; border-radius:3px; margin:.5rem 0 .2rem; } .bar b { position:absolute; top:-3px; width:3px; height:12px; background:var(--accent); border-radius:2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1><a href="#/">Market Tracker</a></h1>
+    <span class="muted" id="upd"></span>
+  </div>
+  <div class="search">
+    <input id="q" type="search" placeholder="Search an index, commodity or currency, e.g. nifty bank, gold, yen" autocomplete="off">
+    <ul id="results" class="dd hidden"></ul>
+  </div>
+  <div id="banner"></div>
+
+  <!-- HOME -->
+  <div id="home">
+    <div class="chips" id="gchips"></div>
+    <div id="tables"></div>
+  </div>
+
+  <!-- DETAIL -->
+  <div id="page" class="hidden">
+    <div class="card">
+      <div class="head">
+        <div><h2 id="name"></h2><div id="tags" class="tags"></div></div>
+        <div class="navbox"><div class="muted" id="asof"></div><div class="pair" id="navs"></div></div>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-t="overview" class="on">Overview</button><button data-t="performance">Performance</button>
+      <button data-t="risk">Risk</button><button data-t="peers">Peers</button>
+      <button data-t="compare">Compare</button><button data-t="about">About</button>
+    </nav>
+
+    <section class="panel on" id="p-overview">
+      <div class="card"><h2>Key numbers</h2><div id="kpis"></div></div>
+      <div class="card">
+        <h2>Price chart</h2>
+        <div class="ranges" id="ranges">
+          <button data-m="1">1M</button><button data-m="6">6M</button><button data-m="12">1Y</button><button data-m="36">3Y</button>
+          <button data-m="60">5Y</button><button data-m="120">10Y</button><button data-m="0">All</button>
+          <span class="sp"></span><div class="seg hidden" id="curseg"><button data-c="both">USD + INR</button><button data-c="p">USD</button><button data-c="i">INR</button></div>
+        </div>
+        <div class="chartbox"><canvas id="chart"></canvas></div>
+      </div>
+    </section>
+
+    <section class="panel" id="p-performance">
+      <div class="grid">
+        <div class="card"><h2>Returns</h2><div id="returns"></div>
+          <p class="muted">Up to 1 year: absolute change. Beyond 1 year: annualised (CAGR). Price change only – dividends are not included.</p></div>
+        <div class="card"><h2>Calendar-year returns</h2><div id="years"></div></div>
+      </div>
+      <div class="card">
+        <h2>Monthly SIP simulator</h2>
+        <div class="form">
+          <div><label for="sipAmt">Monthly amount</label><input id="sipAmt" type="number" min="1" value="10000"></div>
+          <div><label for="sipYrs">Years</label><input id="sipYrs" type="number" min="1" value="5"></div>
+        </div>
+        <div id="sip"></div>
+        <p class="muted">Buys on the first trading day of each month at the closing level, as if you could hold the index/asset directly. No costs, taxes or dividends.</p>
+      </div>
+      <div class="card"><h2>Recent closes</h2><div id="history"></div></div>
+    </section>
+
+    <section class="panel" id="p-risk">
+      <div class="card"><h2>Risk (last 3 years)</h2><div id="risk"></div>
+        <p class="muted">Volatility is the annualised standard deviation of daily changes. Max drawdown is the largest fall from a peak inside the window.</p></div>
+    </section>
+
+    <section class="panel" id="p-peers"><div class="card"><h2 id="peerTitle">Peers</h2><div id="peers"></div></div></section>
+
+    <section class="panel" id="p-compare"><div class="card">
+      <h2>Compare</h2>
+      <div class="cmp-pick">
+        <div class="cmp-chip"><span class="dot a"></span><div><div class="muted">A (the one you opened)</div><strong id="cmpA"></strong></div></div>
+        <div class="cmp-vs">vs</div>
+        <div class="cmp-chip"><span class="dot b"></span><div style="min-width:0"><div class="muted">B</div><strong id="cmpB" class="muted">Choose something to compare</strong></div></div>
+      </div>
+      <div class="search"><input id="cq" type="search" placeholder="Search B, e.g. gold, nasdaq, usd" autocomplete="off"><ul id="cres" class="dd hidden"></ul></div>
+      <div class="chips" id="cmpSugg"></div>
+      <div id="cmpOut"></div>
+    </div></section>
+
+    <section class="panel" id="p-about"><div class="card"><h2>About this data</h2><div id="about"></div></div></section>
+  </div>
+
+  <p class="foot">Daily closing values from Yahoo Finance (Nifty indices fall back to niftyindices.com). Each market is updated after its own close, so "as of" dates differ between rows. Informational only, not investment advice; values can differ slightly from official exchange figures.</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const NF = d => new Intl.NumberFormat("en-IN", { minimumFractionDigits:d, maximumFractionDigits:d });
+const NFS = { 0:NF(0), 2:NF(2), 4:NF(4) };
+const DAY = 86400000, MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fdate = t => { const d = new Date(t); return `${String(d.getUTCDate()).padStart(2,"0")} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+const fshort = t => { const d = new Date(t); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]}`; };
+const pct = n => (n >= 0 ? "+" : "") + n.toFixed(2) + "%";
+const cls = n => n >= 0 ? "pos" : "neg";
+const fmtR = v => v == null || !isFinite(v) ? '<span class="muted">–</span>' : `<span class="${cls(v)}">${pct(v)}</span>`;
+const tOf = d => { const [y,m,dd] = d.split("-").map(Number); return Date.UTC(y, m-1, dd); };
+
+let INS = [], BY = {}, SUM = {}, SER = {}, cur = null, tab = "overview", rangeM = 0, view = "both", chart = null, cmpB = null, cmpY = 5, cmpChart = null, sortK = "order", sortDir = 1, grp = "all";
+const GROUPS = [["all","All"],["india","India"],["developed","Developed markets"],["emerging","Emerging markets"],["commodities","Commodities"],["currencies","Currencies vs INR"]];
+const GTITLE = { india:"Indian indices", developed:"Developed markets", emerging:"Emerging markets", commodities:"Commodities", currencies:"Currencies (₹ per 1 unit)" };
+
+/* ---------- formatting per instrument ---------- */
+const keysOf = ins => ins.dual ? ["p","i"] : ["p"];
+const lab = (ins, k) => ins.kind === "commodity" ? (k === "p" ? "USD" : "INR") : (ins.kind === "fx" ? "INR" : "Points");
+const sym = (ins, k) => ins.kind === "commodity" ? (k === "p" ? ins.sym_usd : ins.sym_inr) : (ins.kind === "fx" ? ins.sym : "");
+const decs = (ins, k) => ins.kind === "fx" ? 4 : (ins.kind === "commodity" && k === "p" && ins.dec_usd) ? ins.dec_usd : 2;
+const unit = (ins, k) => ins.kind === "commodity" ? (k === "p" ? ins.unit_usd : ins.unit_inr) : (ins.kind === "fx" ? "per 1 " + ins.code : "");
+const fv = (ins, k, v) => v == null ? "–" : sym(ins, k) + NFS[decs(ins, k)].format(v);
+const blk = (id, k) => SUM[id] && SUM[id][k];
+
+/* ---------- loading ---------- */
+async function getJSON(u) { const r = await fetch(u, { cache: "no-cache" }); if (!r.ok) throw new Error(u + " " + r.status); return r.json(); }
+async function series(id) {
+  if (SER[id]) return SER[id];
+  const j = await getJSON(`data/series/${id}.json`);
+  const t = j.d.map(tOf), out = { p: { t, v: j.c } };
+  if (j.i) { const tt = [], vv = []; j.i.forEach((v, n) => { if (v != null) { tt.push(t[n]); vv.push(v); } }); out.i = { t: tt, v: vv }; }
+  return (SER[id] = out);
+}
+async function init() {
+  try {
+    [INS, ] = await Promise.all([getJSON("data/instruments.json")]);
+    const s = await getJSON("data/summary.json");
+    SUM = s.items || {};
+    INS.forEach(i => BY[i.id] = i);
+    INS = INS.filter(i => SUM[i.id]);
+    $("upd").textContent = "Data updated " + new Date(s.updated).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+    let b = "";
+    if (s.sample) b += `<div class="note"><strong>Sample data.</strong> These numbers are synthetic placeholders so you can preview the layout. Run the "Update market data" GitHub Action (mode: full) to replace them with real data.</div>`;
+    if (s.failed && s.failed.length) b += `<div class="note">No data yet for: ${s.failed.map(f => esc(BY[f] ? BY[f].name : f)).join(", ")}. The ticker may need changing in data/instruments.json.</div>`;
+    $("banner").innerHTML = b;
+  } catch (e) {
+    $("tables").innerHTML = `<div class="note">Could not load data/summary.json. Serve this folder over http (GitHub Pages or <code>python -m http.server</code>) after the first data update has run.</div>`;
+    return;
+  }
+  route();
+}
+window.addEventListener("hashchange", route);
+function route() {
+  const id = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+  if (id && BY[id] && SUM[id]) openIns(id); else showHome();
+}
+
+/* ---------- search ---------- */
+function matches(term) {
+  const q = term.toLowerCase().trim(); if (!q) return [];
+  return INS.filter(i => (i.name + " " + (i.country || "") + " " + (i.code || "") + " " + i.id + " " + i.sub).toLowerCase().includes(q));
+}
+function wireSearch(inp, ul, pick) {
+  let hl = -1;
+  const draw = () => {
+    const m = matches(inp.value).slice(0, 30);
+    ul.classList.toggle("hidden", !inp.value.trim());
+    ul.innerHTML = m.length ? m.map((i, n) => `<li data-id="${i.id}" class="${n === hl ? "hl" : ""}"><span>${esc(i.name)}</span><span class="muted">${esc(i.country || i.sub)}</span></li>`).join("") : "<li class='muted'>No match</li>";
+  };
+  inp.addEventListener("input", () => { hl = -1; draw(); });
+  inp.addEventListener("focus", () => { if (inp.value.trim()) draw(); });
+  inp.addEventListener("keydown", e => {
+    const m = matches(inp.value).slice(0, 30);
+    if (e.key === "ArrowDown") { hl = Math.min(hl + 1, m.length - 1); draw(); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { hl = Math.max(hl - 1, 0); draw(); e.preventDefault(); }
+    else if (e.key === "Enter" && m.length) { pick(m[Math.max(hl, 0)].id); ul.classList.add("hidden"); inp.value = ""; }
+    else if (e.key === "Escape") ul.classList.add("hidden");
+  });
+  ul.addEventListener("click", e => { const li = e.target.closest("li[data-id]"); if (li) { pick(li.dataset.id); ul.classList.add("hidden"); inp.value = ""; } });
+  document.addEventListener("click", e => { if (!inp.parentElement.contains(e.target)) ul.classList.add("hidden"); });
+}
+wireSearch($("q"), $("results"), id => { location.hash = "#/" + id; });
+wireSearch($("cq"), $("cres"), id => setB(id));
+
+/* ---------- HOME ---------- */
+function showHome() {
+  cur = null; $("home").classList.remove("hidden"); $("page").classList.add("hidden");
+  document.title = "Market Tracker – Indian & global indices, commodities, currencies";
+  $("gchips").innerHTML = GROUPS.map(([k, l]) => `<button data-g="${k}" class="${k === grp ? "on" : ""}">${l}</button>`).join("");
+  drawTables();
+}
+$("gchips").addEventListener("click", e => { const b = e.target.closest("button[data-g]"); if (b) { grp = b.dataset.g; showHome(); } });
+const sortVal = (i, k) => {
+  const p = blk(i.id, "p"); if (!p) return null;
+  return k === "order" ? INS.indexOf(i) : k === "name" ? i.name.toLowerCase() : k === "last" ? p.v : k === "asof" ? SUM[i.id].asof : p.r[k];
+};
+function spark(a, up) {
+  if (!a || a.length < 2) return "";
+  const lo = Math.min(...a), hi = Math.max(...a), r = hi - lo || 1;
+  const pts = a.map((v, n) => `${(n / (a.length - 1) * 84).toFixed(1)},${(24 - (v - lo) / r * 22).toFixed(1)}`).join(" ");
+  return `<svg class="sp" viewBox="0 0 84 26" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="${up ? "#0a8a5f" : "#d23b3b"}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+}
+function marketTable(list, withSub, meId) {
+  const cols = [["name","Name",""],["last","Last","r"],["d1","1D","r"],["m1","1M","r"],["y1","1Y","r"],["y3","3Y CAGR","r"],["asof","As of","r"]];
+  const sorted = [...list].sort((a, b) => {
+    const x = sortVal(a, sortK), y = sortVal(b, sortK);
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
+  });
+  let html = `<div class="mt"><table><thead><tr>${cols.map(([k, l, c]) => `<th data-k="${k}" class="${c} ${k === sortK ? "act" : ""}">${l}<i>${k === sortK ? (sortDir > 0 ? "▲" : "▼") : "↕"}</i></th>`).join("")}<th class="r">Trend (45d)</th></tr></thead><tbody>`;
+  let last = null;
+  for (const i of sorted) {
+    if (withSub && sortK === "order" && i.sub !== last) { html += `<tr class="sub"><td colspan="8">${esc(i.sub)}</td></tr>`; last = i.sub; }
+    const ks = keysOf(i), s = SUM[i.id], stale = (Date.parse(SUM_UPDATED) - tOf(s.asof)) > 6 * DAY;
+    const lines = f => ks.map(k => blk(i.id, k) ? `<div>${f(blk(i.id, k), k)}</div>` : "").join("");
+    html += `<tr class="row ${i.id === meId ? "me" : ""}" data-id="${i.id}">
+      <td class="nm">${esc(i.name)}<span class="muted">${esc(i.country || (i.kind === "commodity" ? unit(i, "p").replace("per ", "USD per ") : i.sub))}</span></td>
+      <td class="r l2">${lines((b, k) => fv(i, k, b.v))}</td>
+      <td class="r l2">${lines(b => fmtR(b.r.d1))}</td>
+      <td class="r l2">${lines(b => fmtR(b.r.m1))}</td>
+      <td class="r l2">${lines(b => fmtR(b.r.y1))}</td>
+      <td class="r l2">${lines(b => fmtR(b.r.y3))}</td>
+      <td class="r muted">${fshort(tOf(s.asof))}${stale ? '<div class="stale">stale</div>' : ""}</td>
+      <td class="r">${spark(blk(i.id, "p").spark, (blk(i.id, "p").r.m1 ?? 0) >= 0)}</td></tr>`;
+  }
+  return html + "</tbody></table></div>";
+}
+let SUM_UPDATED = new Date().toISOString();
+function drawTables() {
+  const gs = grp === "all" ? ["india","developed","emerging","commodities","currencies"] : [grp];
+  $("tables").innerHTML = gs.map(g => {
+    const l = INS.filter(i => i.group === g); if (!l.length) return "";
+    return `<h3 class="gh">${GTITLE[g]}<span class="muted">${l.length} ${l.length === 1 ? "item" : "items"}</span></h3>${marketTable(l, g === "india")}`;
+  }).join("");
+}
+document.addEventListener("click", e => {
+  const th = e.target.closest(".mt th[data-k]");
+  if (th) { const k = th.dataset.k; if (sortK === k) sortDir = -sortDir; else { sortK = k; sortDir = k === "name" ? 1 : -1; } return reTable(th); }
+  const tr = e.target.closest(".mt tr.row"); if (tr) location.hash = "#/" + tr.dataset.id;
+});
+function reTable(th) { if (cur) renderPeers(); else drawTables(); }
+
+/* ---------- DETAIL ---------- */
+function openIns(id) {
+  cur = BY[id]; $("home").classList.add("hidden"); $("page").classList.remove("hidden");
+  view = cur.dual ? "both" : "p"; rangeM = 0; cmpB = null;
+  document.title = cur.name + " – Market Tracker"; window.scrollTo(0, 0);
+  const s = SUM[id], ks = keysOf(cur);
+  $("name").textContent = cur.name;
+  $("tags").innerHTML = [...new Set([GTITLE[cur.group] || cur.group, cur.country || cur.sub])].concat("Source: " + s.src).map(t => `<span>${esc(t)}</span>`).join("");
+  $("asof").textContent = "Last close " + fdate(tOf(s.asof));
+  $("navs").innerHTML = ks.map(k => { const b = s[k], ch = b.v - b.prev, p = b.r.d1; return `<div><div class="nav">${fv(cur, k, b.v)}<small>${esc(unit(cur, k))}</small></div><div class="${cls(ch)}">${ch >= 0 ? "+" : ""}${NFS[decs(cur, k)].format(ch)} (${pct(p)}) <span class="muted">1D${ks.length > 1 ? " · " + lab(cur, k) : ""}</span></div></div>`; }).join("");
+  $("curseg").classList.toggle("hidden", !cur.dual);
+  setTab("overview"); renderKpis(); renderReturns(); renderAbout(); renderPeers();
+  $("cmpA").textContent = cur.name; renderCmpSugg(); $("cmpB").textContent = "Choose something to compare"; $("cmpB").className = "muted"; $("cmpOut").innerHTML = "";
+  $("ranges").querySelectorAll("button[data-m]").forEach(b => b.classList.toggle("on", b.dataset.m === "0"));
+  $("curseg").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.c === view));
+  series(id).then(() => { if (cur && cur.id === id) { drawChart(); renderYears(); renderSip(); renderHistory(); renderRisk(); } })
+    .catch(() => { $("kpis").insertAdjacentHTML("afterend", '<div class="note">Could not load the price history for this item.</div>'); });
+}
+function setTab(t) {
+  tab = t;
+  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === "p-" + t));
+  if (t === "overview" && SER[cur.id]) drawChart();
+  if (t === "compare" && cmpB) drawCompare();
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button[data-t]"); if (b) setTab(b.dataset.t); });
+$("ranges").addEventListener("click", e => {
+  const b = e.target.closest("button[data-m]"), c = e.target.closest("button[data-c]");
+  if (b) { rangeM = +b.dataset.m; $("ranges").querySelectorAll("button[data-m]").forEach(x => x.classList.toggle("on", x === b)); drawChart(); }
+  if (c) { view = c.dataset.c; $("curseg").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === c)); drawChart(); }
+});
+
+function twoCol(rows, head) {   // rows: [label, {k: html}]  columns follow the instrument's currencies
+  const ks = keysOf(cur);
+  return `<table><thead><tr><th>${head || ""}</th>${ks.map(k => `<th class="r">${ks.length > 1 ? lab(cur, k) : ""}</th>`).join("")}</tr></thead><tbody>${rows.map(([l, f]) => `<tr><td>${l}</td>${ks.map(k => `<td class="r">${f(k)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+function renderKpis() {
+  const ks = keysOf(cur), s = SUM[cur.id];
+  const one = k => {
+    const b = s[k], [lo, hi] = b.w52, pos = hi > lo ? (b.v - lo) / (hi - lo) * 100 : 50;
+    const head = ks.length > 1 ? `<div class="muted" style="margin:${k === "p" ? "0" : "1rem"} 0 .5rem"><strong>${lab(cur, k)}</strong> ${esc(unit(cur, k))}</div>` : "";
+    return head + `<div class="kpis">` + [
+      `<div class="kpi" style="grid-column:span 2"><span class="muted">52-week range</span><strong>${fv(cur, k, lo)} – ${fv(cur, k, hi)}</strong><div class="bar"><b style="left:calc(${pos.toFixed(1)}% - 1px)"></b></div><div class="s">Now at ${pos.toFixed(0)}% of its 52-week range</div></div>`,
+      ...[["d1","1 day"],["m1","1 month"],["y1","1 year"],["y3","3 years (CAGR)"]].map(([r, l]) => `<div class="kpi"><span class="muted">${l}</span><strong>${fmtR(b.r[r])}</strong></div>`)
+    ].join("") + `</div>`;
+  };
+  $("kpis").outerHTML = `<div id="kpis">${ks.map(one).join("")}</div>`;
+}
+function renderReturns() {
+  const R = [["d1","1 day"],["w1","1 week"],["m1","1 month"],["m3","3 months"],["m6","6 months"],["ytd","Year to date"],["y1","1 year"],["y3","3 years"],["y5","5 years"],["y10","10 years"]];
+  $("returns").innerHTML = twoCol(R.map(([r, l]) => [l, k => fmtR(SUM[cur.id][k].r[r])]), "Period");
+}
+function drawChart() {
+  if (!window.Chart) return setTimeout(drawChart, 200);
+  const S = SER[cur.id]; if (!S) return;
+  const ks = cur.dual ? (view === "both" ? ["p","i"] : [view]) : ["p"];
+  const base = S[ks[0]], lastT = base.t[base.t.length - 1];
+  let from = 0; if (rangeM) { const c = new Date(lastT); c.setUTCMonth(c.getUTCMonth() - rangeM); from = lowerBound(base.t, c.getTime()); }
+  const labels = base.t.slice(from).map(fdate), cols = ["#2457d6", "#e8643c"];
+  const datasets = ks.map((k, n) => {
+    const s = S[k], map = new Map(s.t.map((t, x) => [t, s.v[x]]));
+    return { label: ks.length > 1 ? lab(cur, k) : cur.name, data: base.t.slice(from).map(t => map.get(t) ?? null), borderColor: cols[n], backgroundColor: ks.length === 1 ? "rgba(36,87,214,.08)" : "transparent", fill: ks.length === 1, borderWidth: 1.6, pointRadius: 0, tension: 0, spanGaps: true, yAxisID: n ? "y1" : "y" };
+  });
+  const scales = { x: { ticks: { maxTicksLimit: 7, maxRotation: 0, callback(v) { const l = this.getLabelForValue(v); return rangeM && rangeM <= 12 ? l.slice(0, 6) : l.slice(3); } }, grid: { display: false } } };
+  ks.forEach((k, n) => scales[n ? "y1" : "y"] = { position: n ? "right" : "left", grid: { drawOnChartArea: !n, color: "#eef1f5" }, title: { display: ks.length > 1, text: lab(cur, k) + " " + unit(cur, k) }, ticks: { callback: v => NF(v >= 1000 ? 0 : decs(cur, k) === 4 ? 2 : 2).format(v) } });
+  if (chart) chart.destroy();
+  chart = new Chart($("chart"), { type: "line", data: { labels, datasets }, options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { display: ks.length > 1 }, tooltip: { callbacks: { label: c => ` ${ks.length > 1 ? c.dataset.label + ": " : ""}${fv(cur, ks[c.datasetIndex], c.parsed.y)}` } } }, scales } });
+}
+function lowerBound(a, x) { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < x) lo = m + 1; else hi = m; } return lo; }
+
+function renderYears() {
+  const S = SER[cur.id], ks = keysOf(cur), byK = {};
+  ks.forEach(k => { const s = S[k], yl = {}; s.t.forEach((t, n) => yl[new Date(t).getUTCFullYear()] = s.v[n]); byK[k] = yl; });
+  const last = new Date(S.p.t[S.p.t.length - 1]).getUTCFullYear(), yrs = [];
+  for (let y = last; y > last - 12; y--) if (byK.p[y - 1] != null && byK.p[y] != null) yrs.push(y);
+  $("years").innerHTML = twoCol(yrs.map(y => [y === last ? y + " (YTD)" : y, k => { const a = byK[k][y - 1], b = byK[k][y]; return a && b ? fmtR((b / a - 1) * 100) : fmtR(null); }]), "Year");
+}
+function xirr(flows) {   // flows: [t, amount]
+  const t0 = flows[0][0], f = r => flows.reduce((s, [t, a]) => s + a / Math.pow(1 + r, (t - t0) / (365 * DAY)), 0);
+  let lo = -0.99, hi = 10; if (f(lo) * f(hi) > 0) return null;
+  for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (f(lo) * f(m) <= 0) hi = m; else lo = m; }
+  return (lo + hi) / 2 * 100;
+}
+function renderSip() {
+  const S = SER[cur.id]; if (!S) return;
+  const amt = Math.max(1, +$("sipAmt").value || 0), yrs = Math.max(1, +$("sipYrs").value || 0), ks = keysOf(cur);
+  const out = ks.map(k => {
+    const s = S[k], lastT = s.t[s.t.length - 1], start = new Date(lastT); start.setUTCFullYear(start.getUTCFullYear() - yrs);
+    if (s.t[0] > start.getTime() + 31 * DAY) return null;
+    let units = 0, n = 0; const flows = []; let y = start.getUTCFullYear(), m = start.getUTCMonth() + (start.getUTCDate() > 1 ? 1 : 0);
+    for (;;) { const t = Date.UTC(y, m, 1); if (t > lastT) break; const i = lowerBound(s.t, t); if (i >= s.t.length) break; units += amt / s.v[i]; n++; flows.push([s.t[i], -amt]); m++; }
+    if (!n) return null;
+    const val = units * s.v[s.v.length - 1]; flows.push([lastT, val]);
+    return { inv: n * amt, val, n, x: xirr(flows) };
+  });
+  const sy = k => sym(cur, "p") === "$" || cur.kind === "commodity" ? (k === "p" ? "$" : "₹") : "₹";
+  const money = (k, v) => (cur.kind === "index" ? "₹" : sy(k)) + NFS[0].format(v);
+  $("sip").innerHTML = out.every(o => !o) ? '<div class="muted">Not enough history for that many years.</div>' :
+    twoCol([["Invested", k => out[ks.indexOf(k)] ? money(k, out[ks.indexOf(k)].inv) : "–"], ["Value today", k => out[ks.indexOf(k)] ? "<strong>" + money(k, out[ks.indexOf(k)].val) + "</strong>" : "–"],
+      ["Gain", k => { const o = out[ks.indexOf(k)]; return o ? fmtR((o.val / o.inv - 1) * 100) : "–"; }], ["Annualised (XIRR)", k => { const o = out[ks.indexOf(k)]; return o && o.x != null ? fmtR(o.x) : "–"; }]], "") ;
+}
+$("sipAmt").addEventListener("input", renderSip); $("sipYrs").addEventListener("input", renderSip);
+function renderHistory() {
+  const S = SER[cur.id], ks = keysOf(cur), n = S.p.t.length, rows = [];
+  for (let i = n - 1; i >= Math.max(1, n - 15); i--) rows.push([fdate(S.p.t[i]), S.p.v[i], S.p.v[i - 1]]);
+  $("history").innerHTML = `<table><thead><tr><th>Date</th><th class="r">Close${cur.dual ? " (" + lab(cur, "p") + ")" : ""}</th><th class="r">Change</th></tr></thead><tbody>${rows.map(([d, v, p]) => `<tr><td>${d}</td><td class="r">${fv(cur, "p", v)}</td><td class="r">${fmtR((v / p - 1) * 100)}</td></tr>`).join("")}</tbody></table>`;
+}
+function stats(t, v, months) {   // metrics over trailing window
+  let from = 0; if (months) { const c = new Date(t[t.length - 1]); c.setUTCMonth(c.getUTCMonth() - months); from = lowerBound(t, c.getTime()); }
+  const x = v.slice(from), r = []; let peak = x[0], dd = 0, best = -1e9, worst = 1e9;
+  for (let i = 1; i < x.length; i++) { const q = x[i] / x[i - 1] - 1; r.push(q); best = Math.max(best, q); worst = Math.min(worst, q); peak = Math.max(peak, x[i]); dd = Math.min(dd, x[i] / peak - 1); }
+  const mean = r.reduce((a, b) => a + b, 0) / (r.length || 1), sd = Math.sqrt(r.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(r.length - 1, 1));
+  const yrs = (t[t.length - 1] - t[from]) / (365.25 * DAY), tot = x[x.length - 1] / x[0] - 1;
+  return { vol: sd * Math.sqrt(252) * 100, dd: dd * 100, best: best * 100, worst: worst * 100, tot: tot * 100, cagr: yrs > 1 ? (Math.pow(1 + tot, 1 / yrs) - 1) * 100 : null, from, tT: t[from] };
+}
+function renderRisk() {
+  const S = SER[cur.id], st = {}; keysOf(cur).forEach(k => st[k] = stats(S[k].t, S[k].v, 36));
+  const ath = k => { const v = S[k].v, mx = Math.max(...v); return (v[v.length - 1] / mx - 1) * 100; };
+  $("risk").innerHTML = twoCol([["Volatility (annualised)", k => st[k].vol.toFixed(2) + "%"], ["Max drawdown", k => `<span class="neg">${st[k].dd.toFixed(2)}%</span>`], ["Best day", k => fmtR(st[k].best)], ["Worst day", k => fmtR(st[k].worst)], ["Below all-time high (since " + new Date(S.p.t[0]).getUTCFullYear() + ")", k => fmtR(ath(k))]], "");
+}
+function renderAbout() {
+  const s = SUM[cur.id], rows = [["Source", esc(s.src)], ["History from", fdate(tOf(s.first))], ["Trading days stored", NFS[0].format(s.n)], ["Last close", fdate(tOf(s.asof))]];
+  let extra = "";
+  if (cur.kind === "commodity") extra = `<p class="muted">Prices are front-month futures from Yahoo Finance (${esc(unit(cur, "p"))}). ${cur.dual ? `INR values = USD price × the USD/INR close of the same day, converted to ${esc(unit(cur, "i"))}. They are international-parity prices and do not include import duty, GST or local premiums, so they will differ from Indian retail/MCX prices.` : "Quoted in USD only."} Futures roll to the next contract, which can create small jumps.</p>`;
+  if (cur.kind === "fx") extra = `<p class="muted">Value of 1 ${esc(cur.code)} in Indian rupees. Where Yahoo has no direct pair it is derived from the USD cross rate and USD/INR.</p>`;
+  if (cur.kind === "index") extra = `<p class="muted">Price index level in local points – dividends are not included, and countries differ in currency, so use "Compare" for relative performance in local terms.</p>`;
+  $("about").innerHTML = rows.map(([k, v]) => `<div class="stat"><span>${k}</span><strong>${v}</strong></div>`).join("") + extra;
+}
+function renderPeers() {
+  const l = INS.filter(i => i.group === cur.group);
+  $("peerTitle").textContent = "Peers in " + (GTITLE[cur.group] || "").toLowerCase();
+  $("peers").innerHTML = marketTable(l, cur.group === "india", cur.id).replace('<div class="mt">', '<div class="mt" style="margin-top:0;border:0">');
+}
+
+/* ---------- Compare ---------- */
+function renderCmpSugg() {
+  const pop = ["nifty50","niftybank","sp500","gold","usd","brent"], pool = [...INS.filter(i => i.group === cur.group && i.id !== cur.id).slice(0, 4).map(i => i.id), ...pop];
+  const ids = [...new Set(pool)].filter(i => i !== cur.id && BY[i] && SUM[i]).slice(0, 8);
+  $("cmpSugg").innerHTML = `<span class="muted">Try:</span>` + ids.map(i => `<button data-id="${i}">${esc(BY[i].name)}</button>`).join("");
+}
+$("cmpSugg").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (b) setB(b.dataset.id); });
+async function setB(id) {
+  if (id === cur.id) return; cmpB = id; $("cmpB").textContent = BY[id].name; $("cmpB").className = "";
+  $("cmpOut").innerHTML = '<p class="muted">Loading…</p>';
+  try { await Promise.all([series(cur.id), series(id)]); } catch (e) { $("cmpOut").innerHTML = '<div class="note">Could not load that history.</div>'; return; }
+  drawCompare();
+}
+const cmpKey = ins => ins.kind === "commodity" && ins.dual ? "i" : "p";
+function drawCompare() {
+  if (!window.Chart) return setTimeout(drawCompare, 200);
+  const A = cur, B = BY[cmpB], a = SER[A.id][cmpKey(A)], b = SER[B.id][cmpKey(B)];
+  let startT = Math.max(a.t[0], b.t[0]); const endT = Math.min(a.t[a.t.length - 1], b.t[b.t.length - 1]);
+  if (cmpY) { const c = new Date(endT); c.setUTCFullYear(c.getUTCFullYear() - cmpY); startT = Math.max(startT, c.getTime()); }
+  const set = new Set(); a.t.forEach(t => { if (t >= startT && t <= endT) set.add(t); }); b.t.forEach(t => { if (t >= startT && t <= endT) set.add(t); });
+  const T = [...set].sort((x, y) => x - y);
+  const walk = s => { let j = lowerBound(s.t, T[0]); if (s.t[j] > T[0]) j--; const out = []; for (const t of T) { while (j + 1 < s.t.length && s.t[j + 1] <= t) j++; out.push(s.v[Math.max(j, 0)]); } return out; };
+  const av = walk(a), bv = walk(b), n = av.map(v => v / av[0] * 100), m = bv.map(v => v / bv[0] * 100);
+  const sa = stats(T, av, 0), sb = stats(T, bv, 0);
+  const row = (l, f) => `<tr><td>${l}</td><td class="r">${f(sa)}</td><td class="r">${f(sb)}</td></tr>`;
+  $("cmpOut").innerHTML = `<div class="ranges" id="cmpRanges" style="margin-top:1rem">${[[1,"1Y"],[3,"3Y"],[5,"5Y"],[10,"10Y"],[0,"Max"]].map(([y, l]) => `<button data-y="${y}" class="${y === cmpY ? "on" : ""}">${l}</button>`).join("")}</div>
+    <div class="chartbox"><canvas id="cmpChart"></canvas></div>
+    <p class="muted">Both rebased to 100 on ${fdate(T[0])}. Local-currency price levels${A.kind === "commodity" || B.kind === "commodity" ? "; gold, silver, copper and Brent are in INR" : ""}.</p>
+    <table class="cmp-tbl"><thead><tr><th></th><th class="r"><span class="dot a"></span>${esc(A.name)}</th><th class="r"><span class="dot b"></span>${esc(B.name)}</th></tr></thead><tbody>
+      ${row("Total return", s => fmtR(s.tot))}${row("Annualised (CAGR)", s => s.cagr == null ? '<span class="muted">–</span>' : fmtR(s.cagr))}${row("Volatility", s => s.vol.toFixed(2) + "%")}${row("Max drawdown", s => `<span class="neg">${s.dd.toFixed(2)}%</span>`)}</tbody></table>`;
+  if (cmpChart) cmpChart.destroy();
+  cmpChart = new Chart($("cmpChart"), { type: "line", data: { labels: T.map(fdate), datasets: [
+    { label: A.name, data: n, borderColor: "#2457d6", borderWidth: 1.6, pointRadius: 0 }, { label: B.name, data: m, borderColor: "#e8643c", borderWidth: 1.6, pointRadius: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false }, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.parsed.y.toFixed(1)}` } } }, scales: { x: { ticks: { maxTicksLimit: 7, maxRotation: 0, callback(v) { return this.getLabelForValue(v).slice(3); } }, grid: { display: false } }, y: { grid: { color: "#eef1f5" } } } } });
+}
+$("cmpOut").addEventListener("click", e => { const b = e.target.closest("button[data-y]"); if (b) { cmpY = +b.dataset.y; drawCompare(); } });
+
+(async () => { try { const s = await getJSON("data/summary.json"); SUM_UPDATED = s.updated; } catch (e) {} init(); })();
+</script>
+</body>
+</html>
